@@ -103,9 +103,13 @@ argument-hint: "[тикет | ветка]"
 `-o merge_request.label=ai_generated`, через `glab mr create` – `--label ai_generated`, у существующего –
 `glab mr update <iid> --label ai_generated`.
 
+Assignee – всегда пользователь: `glab mr create --assignee @me`, пушем – `-o merge_request.assign=<логин>`,
+у существующего – `glab mr update <iid> --assignee @me`, PR – `gh pr create --assignee @me`.
+
 MR создавать черновиком: `glab mr create --draft`, пушем – `-o merge_request.draft`, PR – `gh pr create --draft`.
 Робот трекера переводит задачу в Review, как только видит не-черновик MR. Снять черновик (`glab mr update <iid> --ready`) –
-только когда пользователь попросит отдать на ревью, вместе со строкой `/label`.
+только когда пользователь попросит отдать на ревью, вместе со строкой `/label`. Проектный скилл описания MR может
+отменить черновик для своих репозиториев – тогда действует он.
 
 Описание короткое – два абзаца, без заголовков, около 400 символов своего текста:
 
