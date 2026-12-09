@@ -39,7 +39,8 @@ argument-hint: "[тикет | ветка]"
      без remote не опережают основную (`origin/<основная ветка>..HEAD` пуст). Иначе – спросить пользователя.
   2. Из worktree ничего не запущено: `Get-Process | Where-Object Path -like '<worktree>\*'` пуст.
   3. Из основного checkout `git worktree remove <путь>` (в фоне: долго из-за `node_modules`), затем
-     `git branch -d <ветка>`. В отчете – сколько места освободилось.
+     `git branch -d <ветка>`. В отчете – сколько места освободилось. `Permission denied` – git уже снял
+     регистрацию, а папку держит процесс, часто сама сессия: оставшуюся папку удалить `Remove-Item -Recurse -Force`.
   Для правок по ревью worktree создать заново из ветки на сервере: `git worktree add ../<repo>-<TICKET> <ветка>`.
 
 ## 2. Коммиты итераций self-review
