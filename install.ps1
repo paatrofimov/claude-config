@@ -35,6 +35,9 @@ foreach ($skill in Get-ChildItem (Join-Path $PSScriptRoot "skills") -Directory) 
 # Hard link на файл не годится: git при обновлении пересоздает файл, и ссылка отрывается.
 Connect-Junction (Join-Path $claudeDir "rules") (Join-Path $PSScriptRoot "rules") "rules"
 
+# pre-commit проверяет, что .ps1 с кириллицей сохранены с BOM (scripts/Test-Ps1Bom.ps1).
+git -C $PSScriptRoot config core.hooksPath githooks
+
 New-Item -ItemType Directory -Force $WorkDir | Out-Null
 $WorkDir = (Resolve-Path $WorkDir).Path
 [Environment]::SetEnvironmentVariable("CONVEYOR_WORK_DIR", $WorkDir, "User")

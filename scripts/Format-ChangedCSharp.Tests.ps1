@@ -54,5 +54,27 @@ foreach ($eolCase in @(@{ Name = "LF"; Eol = "`n"; Autocrlf = "false" }, @{ Name
     Invoke-Case "$($eolCase.Name), вставлена длинная строка" $eolCase.Eol $eolCase.Autocrlf 4 $longP $checkLong
 }
 
+# Ветка в коммите поменяла M, а рабочая копия вернула ее к виду основной ветки: относительно merge-base строка
+# не изменена, и CSharpier ее переносить не должен (база по умолчанию – merge-base с origin/HEAD, а не HEAD).
+$dir = Join-Path ([IO.Path]::GetTempPath()) ("fmt-test-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory $dir | Out-Null
+Push-Location $dir
+try {
+    git init -q; git config core.autocrlf false
+    '{ "printWidth": 80, "endOfLine": "auto" }' | Set-Content .csharpierrc -Encoding ascii
+    dotnet new tool-manifest | Out-Null
+    dotnet tool install csharpier --version $CsharpierVersion | Out-Null
+    [IO.File]::WriteAllText("$dir\A.cs", ($base -join "`n") + "`n")
+    git add -A; git -c user.name=t -c user.email=t@t commit -qm base
+    git update-ref refs/remotes/origin/master HEAD; git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/master
+    [IO.File]::WriteAllText("$dir\A.cs", (($base -replace [regex]::Escape($untouched), "    void M() { }") -join "`n") + "`n")
+    git -c user.name=t -c user.email=t@t commit -qam branch
+    [IO.File]::WriteAllText("$dir\A.cs", ($base -join "`n") + "`n")
+    & $script -Files A.cs | Out-Null
+    if ([IO.File]::ReadAllText("$dir\A.cs").Contains($untouched)) { Write-Host "ok   строка, возвращенная к основной ветке" }
+    else { $failed++; Write-Host "FAIL строка, возвращенная к основной ветке: переформатирована" }
+}
+finally { Pop-Location; Remove-Item -Recurse -Force $dir }
+
 if ($failed) { Write-Host "упало: $failed"; exit 1 }
 exit 0

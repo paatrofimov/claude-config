@@ -6,11 +6,17 @@
 param(
     # Файлы .cs; по умолчанию – все измененные и новые .cs в рабочей копии.
     [string[]]$Files,
-    [string]$Base = "HEAD",
+    # По умолчанию – merge-base с origin/<основная ветка>: строку, которую ветка вернула к виду основной ветки,
+    # скрипт не считает измененной и не переформатирует. Без origin/HEAD – HEAD.
+    [string]$Base,
     [string]$Repo = (Get-Location).Path
 )
 
 $ErrorActionPreference = "Stop"
+if (-not $Base) {
+    $defaultBranch = git -C $Repo symbolic-ref --quiet refs/remotes/origin/HEAD 2>$null
+    $Base = if ($defaultBranch) { git -C $Repo merge-base HEAD $defaultBranch } else { "HEAD" }
+}
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $utf8 = New-Object Text.UTF8Encoding($false)
 $hunkPattern = '^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@'
