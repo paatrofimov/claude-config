@@ -7,7 +7,8 @@ param(
     # Файлы .cs; по умолчанию – все измененные и новые .cs в рабочей копии.
     [string[]]$Files,
     # По умолчанию – merge-base с origin/<основная ветка>: строку, которую ветка вернула к виду основной ветки,
-    # скрипт не считает измененной и не переформатирует. Без origin/HEAD – HEAD.
+    # скрипт не считает измененной и не переформатирует. Без origin/HEAD или с чужими коммитами в ветке
+    # (тесты к ревью чужого MR) – HEAD: иначе файлы чужого MR форматировались бы как свои.
     [string]$Base,
     [string]$Repo = (Get-Location).Path
 )
@@ -16,6 +17,11 @@ $ErrorActionPreference = "Stop"
 if (-not $Base) {
     $defaultBranch = git -C $Repo symbolic-ref --quiet refs/remotes/origin/HEAD 2>$null
     $Base = if ($defaultBranch) { git -C $Repo merge-base HEAD $defaultBranch } else { "HEAD" }
+    $me = git -C $Repo config user.email
+    if ($Base -ne "HEAD" -and (git -C $Repo log --format=%ae "$Base..HEAD" | Where-Object { $_ -ne $me })) {
+        $Base = "HEAD"
+        Write-Host "в ветке чужие коммиты, база – HEAD"
+    }
 }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $utf8 = New-Object Text.UTF8Encoding($false)

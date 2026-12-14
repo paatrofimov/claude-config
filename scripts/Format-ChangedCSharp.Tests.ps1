@@ -60,19 +60,43 @@ $dir = Join-Path ([IO.Path]::GetTempPath()) ("fmt-test-" + [guid]::NewGuid().ToS
 New-Item -ItemType Directory $dir | Out-Null
 Push-Location $dir
 try {
-    git init -q; git config core.autocrlf false
+    git init -q; git config core.autocrlf false; git config user.name t; git config user.email t@t
     '{ "printWidth": 80, "endOfLine": "auto" }' | Set-Content .csharpierrc -Encoding ascii
     dotnet new tool-manifest | Out-Null
     dotnet tool install csharpier --version $CsharpierVersion | Out-Null
     [IO.File]::WriteAllText("$dir\A.cs", ($base -join "`n") + "`n")
-    git add -A; git -c user.name=t -c user.email=t@t commit -qm base
+    git add -A; git commit -qm base
     git update-ref refs/remotes/origin/master HEAD; git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/master
     [IO.File]::WriteAllText("$dir\A.cs", (($base -replace [regex]::Escape($untouched), "    void M() { }") -join "`n") + "`n")
-    git -c user.name=t -c user.email=t@t commit -qam branch
+    git commit -qam branch
     [IO.File]::WriteAllText("$dir\A.cs", ($base -join "`n") + "`n")
     & $script -Files A.cs | Out-Null
     if ([IO.File]::ReadAllText("$dir\A.cs").Contains($untouched)) { Write-Host "ok   строка, возвращенная к основной ветке" }
     else { $failed++; Write-Host "FAIL строка, возвращенная к основной ветке: переформатирована" }
+}
+finally { Pop-Location; Remove-Item -Recurse -Force $dir }
+
+# Тесты к ревью чужого MR: длинную строку P добавил чужой коммит ветки, своя правка – только комментарий.
+# Строка P не своя и переформатироваться не должна (с чужими коммитами база по умолчанию – HEAD).
+$dir = Join-Path ([IO.Path]::GetTempPath()) ("fmt-test-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory $dir | Out-Null
+Push-Location $dir
+try {
+    git init -q; git config core.autocrlf false; git config user.name t; git config user.email t@t
+    '{ "printWidth": 80, "endOfLine": "auto" }' | Set-Content .csharpierrc -Encoding ascii
+    dotnet new tool-manifest | Out-Null
+    dotnet tool install csharpier --version $CsharpierVersion | Out-Null
+    [IO.File]::WriteAllText("$dir\A.cs", ($base -join "`n") + "`n")
+    git add -A; git commit -qm base
+    git update-ref refs/remotes/origin/master HEAD; git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/master
+    $lines = [Collections.Generic.List[string]]$base; $lines.Insert(4, $longP)
+    [IO.File]::WriteAllText("$dir\A.cs", ($lines -join "`n") + "`n")
+    git -c user.name=other -c user.email=other@x commit -qam foreign
+    $lines.Insert(3, "    // comment")
+    [IO.File]::WriteAllText("$dir\A.cs", ($lines -join "`n") + "`n")
+    & $script -Files A.cs | Out-Null
+    if ([IO.File]::ReadAllText("$dir\A.cs").Contains($longP)) { Write-Host "ok   строка из чужого коммита ветки" }
+    else { $failed++; Write-Host "FAIL строка из чужого коммита ветки: переформатирована" }
 }
 finally { Pop-Location; Remove-Item -Recurse -Force $dir }
 
