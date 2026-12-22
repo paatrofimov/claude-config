@@ -65,7 +65,8 @@
   сопоставлением взять смещение машины: `(Get-TimeZone).BaseUtcOffset`. Поиск по прошлым сессиям –
   `search_session_transcripts`, grep по всем `.jsonl` – только для точного времени после него.
 - Кончился лимит сессии подписки Claude – не тратить купленные кредиты: передать работу handoff'ом в дочерний
-  тред bb на Antigravity, модель Gemini 4 Neon с reasoning high (`--provider acp-antigravity --model gemini-4-neon --reasoning-level high`),
+  тред bb на Antigravity, модель Gemini 4 Neon с тем же effort, что у этого треда
+  (`--provider acp-antigravity --model gemini-4-neon --reasoning-level <effort этого треда>`),
   со всем контекстом: что сделано, что осталось, пути, ID тредов, открытые вопросы. Первое сообщение –
   `Continue from @thread:<этот тред>`. Работа в треде, который уже передавал ее, продолжается – сначала
   `bb thread log <дочерний> --limit 10`: сделанное там не повторять.
