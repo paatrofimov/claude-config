@@ -1,2 +1,3 @@
 #!/bin/sh
-exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-Ps1Bom.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-Ps1Bom.ps1 || exit 1
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-Ps1Lint.ps1
