@@ -23,7 +23,9 @@ if (-not $text) { exit 0 }
 # Та же регулярка, что DEFERRAL в scripts/answer_quality_metrics.py.
 $pattern = 'не дошли руки|заново не проверял|не уточнял|решаете вы|решать вам|решение за вами|ответ за тобой' +
     '|спросить (у )?владельц|отдать .{0,20}форм-мастеру'
-$found = [regex]::Match($text, $pattern, 'IgnoreCase')
+# Цитаты и код – упоминание фразы, а не отговорка: иначе хук ловит пересказ правил и самого себя.
+$prose = $text -replace '(?s)```.*?```', ' ' -replace '`[^`]*`', ' ' -replace '«[^»]*»', ' '
+$found = [regex]::Match($prose, $pattern, 'IgnoreCase')
 if (-not $found.Success) { exit 0 }
 
 [Console]::Error.WriteLine(("В ответе «{0}»: проверка или решение уходит человеку. Если это можно закрыть самому " +

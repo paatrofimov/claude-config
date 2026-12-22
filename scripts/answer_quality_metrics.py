@@ -29,6 +29,8 @@ DEFERRAL = re.compile(
     r"|спросить (у )?владельц|отдать .{0,20}форм-мастеру",
     re.I,
 )
+# Цитаты и код – упоминание фразы, а не отговорка (так же в Test-DeferralReply.ps1).
+QUOTED = re.compile(r"```.*?```|`[^`]*`|«[^»]*»", re.S)
 AFTER_COMPACTION = 3  # реплик пользователя после сводки компакции
 
 
@@ -86,7 +88,7 @@ def main():
                 if in_period and len(t) >= 200:
                     m["long_answers"] += 1
                     answer_lengths.append(len(t))
-                    if DEFERRAL.search(t):
+                    if DEFERRAL.search(QUOTED.sub(" ", t)):
                         m["deferrals"] += 1
                         pending_deferral = True
                 continue
