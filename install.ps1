@@ -56,6 +56,7 @@ if (-not $pythonCmd) {
         @{ event = "PreToolUse"; matcher = "*"; marker = "check_claude_overage.py"; command = "python $scriptsDir/check_claude_overage.py"; timeout = 5 }
         @{ event = "UserPromptSubmit"; matcher = $null; marker = "check_claude_overage.py"; command = "python $scriptsDir/check_claude_overage.py"; timeout = 5 }
         @{ event = "Stop"; matcher = $null; marker = "Test-RootLinks.ps1"; command = "powershell -NoProfile -ExecutionPolicy Bypass -File $scriptsDir/Test-RootLinks.ps1"; timeout = 15 }
+        @{ event = "Stop"; matcher = $null; marker = "Test-DeferralReply.ps1"; command = "powershell -NoProfile -ExecutionPolicy Bypass -File $scriptsDir/Test-DeferralReply.ps1"; timeout = 15 }
     ) | ConvertTo-Json -Compress
 
     $pyScript = @'
