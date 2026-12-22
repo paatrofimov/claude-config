@@ -8,8 +8,10 @@ $ErrorActionPreference = "Stop"
 
 $payload = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $command = [string]$payload.tool_input.command
-# push – отдельным словом: `pre-push` в пути или фильтре в той же команде не пуш. Push-Branch.ps1 тоже пушит
-if ($command -notmatch 'git\b[^;&|]*(?<![-\w./\\])push\b|(?:-File|&)\s*["'']?[^\s"'';|]*Push-Branch\.ps1') { exit 0 }
+# push – отдельным словом: `pre-push` в пути или фильтре в той же команде не пуш. Push-Branch.ps1 тоже пушит.
+# Here-string и heredoc – текст, который пишется в файл, а не выполняется
+$scan = $command -replace "(?s)@'.*?'@|@`".*?`"@|<<-?\s*['`"]?(\w+)['`"]?.*?\n\1\b", ''
+if ($scan -notmatch 'git\b[^;&|]*(?<![-\w./\\])push\b|(?:-File|&)\s*["'']?[^\s"'';|]*Push-Branch\.ps1') { exit 0 }
 
 $repo = [string]$payload.cwd
 if ($command -match 'git\s+-C\s+["'']?([^"'';&|\s]+)') { $repo = $Matches[1] }
