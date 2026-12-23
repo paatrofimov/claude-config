@@ -11,7 +11,7 @@ $transcript = [string]$payload.transcript_path
 if (-not $transcript -or -not (Test-Path $transcript)) { exit 0 }
 
 $text = $null
-$lines = Get-Content $transcript -Tail 300 -Encoding UTF8
+$lines = @(Get-Content $transcript -Tail 300 -Encoding UTF8)
 for ($i = $lines.Count - 1; $i -ge 0 -and -not $text; $i--) {
     try { $entry = $lines[$i] | ConvertFrom-Json } catch { continue }
     if ($entry.type -ne 'assistant') { continue }
